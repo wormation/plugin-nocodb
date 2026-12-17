@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "variables": {},
+  "flows": [
+    {
+      "key": "4c95dd98-27ce-437d-a516-349410462e45",
+      "name": "NocoDB · list records",
+      "credentials": [
+        {
+          "type": "plugin:e2f1d80ca9d6c6e4121618a94375eaae15a48471c9ed9b15c80d85dbd7ea9367",
+          "name": "NocoDB smoke account"
+        }
+      ],
+      "settings": {
+        "tags": [
+          "node-smoke-test"
+        ]
+      },
+      "definition": {
+        "edges": [
+          {
+            "from": "start",
+            "to": "list"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "start",
+            "type": "trigger.start",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "config": {}
+          },
+          {
+            "id": "list",
+            "type": "tenantpkg.nocodb.nocodb.records@0.1.0:b380ee9e8f69f3928bef0a435c32e09e91983f4907ac5d3c2d7f16c785533a9e",
+            "position": {
+              "x": 270,
+              "y": 0
+            },
+            "config": {
+              "operation": "list",
+              "baseUrl": "https://app.nocodb.com",
+              "pageSize": 1,
+              "credential": "rustmation:credential:0",
+              "baseId": "baseA",
+              "tableId": "tableA"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -10,6 +10,8 @@ from urllib.parse import parse_qs, urlsplit
 
 
 ORIGIN = "https://app.nocodb.com"
+CUSTOM = ORIGIN + ":9443/team"
+PRIVATE = "https://10.23.42.7:9443"
 TOKEN = "fixture-nocodb-sentinel"
 PATH = "/api/v3/data/baseA/tableA/records"
 
@@ -36,11 +38,15 @@ def compare(api, bundle, args):
     mode = "empty"
 
     def respond(method, path, headers, raw):
-        assert headers["x-fixture-origin"] == ORIGIN and headers["xc-token"] == TOKEN
+        expected = ORIGIN + ":9443" if mode == "custom" else ORIGIN
+        assert headers["x-fixture-origin"] == expected and headers["xc-token"] == TOKEN
         url = urlsplit(path)
         params = parse_qs(url.query)
         body = json.loads(raw) if raw else None
         calls.append((method, path, body))
+        if mode == "custom":
+            assert method == "GET" and url.path == "/team" + PATH + "/2"
+            return 200, {"id": 2, "fields": {"Title": "Custom"}}
         if url.path != PATH:
             assert method == "GET" and url.path == PATH + "/2"
             return 200, {"id": 2, "fields": {"Title": "Second"}}
@@ -72,7 +78,7 @@ def compare(api, bundle, args):
         request, = plugin["credentialRequests"]
         recipe = request["id"]
         activation = dict(package="nocodb", version=plugin["version"], enabled=True,
-                          hosts=["app.nocodb.com"], approvedTypes=[recipe],
+                          hosts=[urlsplit(url).netloc for url in (ORIGIN, CUSTOM, PRIVATE)], approvedTypes=[recipe],
                           installation=plugin["installation"], acknowledgeUnsigned=True)
         call("PluginService/SetPluginActivation", **activation)
         draft = smoke(kind, recipe)
@@ -118,7 +124,30 @@ def compare(api, bundle, args):
                 observations.append((list(calls), json.loads(result.get("itemsJson") or "[]")))
             assert observations[0] == observations[1], mode
             print(mode, count, "requests per implementation")
+        mode = "custom"
+        custom = []
+        observed = []
+        for node, credential, fields in [
+            (accounts[0][0], "httpHeader", {"origin": ORIGIN + ":9443", "header": "xc-token", "value": TOKEN}),
+            (kind, recipe, {"origin": CUSTOM, "token": TOKEN}),
+        ]:
+            saved = call("CredentialService/CreateCredential", name="Custom " + node[:10],
+                         type=credential, fields=fields)["credential"]
+            custom.append((node, saved["id"]))
+            calls.clear()
+            result = api.run(call, node, dict(config, baseUrl=CUSTOM, credential=saved["id"], operation="get"), [item])
+            assert result["status"] == "succeeded" and len(calls) == 1 and TOKEN not in json.dumps(result)
+            observed.append((list(calls), json.loads(result["itemsJson"])))
+        assert observed[0] == observed[1]
         calls.clear()
+        if args.migration:
+            api.migration(call, custom, dict(config, baseUrl=CUSTOM, operation="list", maxPages=10,
+                          filterField="Title", filterValue="{{ $json.value }}"), activation)
+            assert not calls
+        private = call("CredentialService/CreateCredential", name="No network grant", type=recipe,
+                       fields={"origin": PRIVATE, "token": TOKEN})["credential"]
+        result = api.run(call, kind, dict(config, baseUrl=PRIVATE, credential=private["id"]), [item])
+        assert result["status"] == "failed" and not calls and TOKEN not in json.dumps(result)
         wrong = call("CredentialService/CreateCredential", name="Wrong header", type="httpHeader",
                      fields={"origin": ORIGIN, "header": "X-Api-Key", "value": TOKEN})["credential"]
         result = api.run(call, accounts[0][0], dict(config, credential=wrong["id"]), [item])

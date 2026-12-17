@@ -136,8 +136,24 @@ def compare(api, bundle, args):
         ]:
             result = api.run(call, kind, dict(config | extra, credential=accounts[1][1], operation=op), [item] * items)
             assert not calls and result["status"] == "failed" and TOKEN not in json.dumps(result)
+        def withdraw():
+            call("PluginService/SetPluginActivation", **dict(activation, approvedTypes=[]))
+        result = api.resume_snapshot(call, kind, dict(config, operation="update", credential=accounts[1][1]),
+                                     [item], before_resume=withdraw)
+        assert result["status"] == "failed" and not calls and TOKEN not in json.dumps(result)
+        call("PluginService/SetPluginActivation", **activation)
         if args.migration:
             api.check_second_version(call, bundle, activation, flow_id)
+        other = call("TeamService/CreateTenant", name="Second", slug="second")["tenantId"]
+        call("TeamService/SwitchTenant", tenantId=other)
+        assert not call("PluginService/ListPlugins").get("plugins")
+        try:
+            api.run(call, kind, dict(config, credential=accounts[1][1]), [item])
+        except RuntimeError as error:
+            assert TOKEN not in str(error)
+        else:
+            raise AssertionError("foreign plugin admitted without installation")
+        assert not calls
         if args.export_smoke:
             args.export_smoke.write_text(json.dumps(draft, indent=2, ensure_ascii=False) + "\n")
         print(kind, recipe, "sha256:", hashlib.sha256(bundle.read_bytes()).hexdigest())

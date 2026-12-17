@@ -1,0 +1,17 @@
+{"pagedReads":true,"fields":[
+  {"name":"operation","label":"Operation","type":"select","default":"list","runtimeExpression":false,"options":[
+    {"value":"list","label":"List Records"},{"value":"get","label":"Get Record"},{"value":"create","label":"Create Record"},{"value":"update","label":"Update Record"}]},
+  {"name":"baseUrl","label":"API origin","type":"string","default":"https://app.nocodb.com","runtimeExpression":false},
+  {"name":"baseId","label":"Base ID","type":"string","runtimeExpression":false,"required":true},
+  {"name":"tableId","label":"Table ID","type":"string","runtimeExpression":false,"required":true},
+  {"name":"recordId","label":"Record ID","type":"string","default":"{{ $json.id }}","expression":true,"required":true,"showIf":{"operation":["get","update"]}},
+  {"name":"fieldNames","label":"Writable fields (comma-separated)","type":"string","runtimeExpression":false,"required":true,"showIf":{"operation":["create","update"]}},
+  {"name":"recordFields","label":"Record fields","type":"code","jsonTemplate":true,"default":"{{ $json.fields }}","expression":true,"showIf":{"operation":["create","update"]}},
+  {"name":"filterField","label":"Filter field (optional)","type":"string","runtimeExpression":false,"showIf":{"operation":["list"]}},
+  {"name":"filterOperator","label":"Comparison","type":"select","default":"eq","runtimeExpression":false,"showIf":{"operation":["list"]},"options":[
+    {"value":"eq","label":"Equals"},{"value":"neq","label":"Does not equal"},{"value":"gt","label":"Greater than"},{"value":"ge","label":"At least"},{"value":"lt","label":"Less than"},{"value":"le","label":"At most"}]},
+  {"name":"filterValue","label":"Filter value","type":"string","default":"{{ $json.value }}","expression":true,"showIf":{"operation":["list"]}},
+  {"name":"page","label":"Starting page","type":"number","default":1,"min":1,"max":10000,"showIf":{"operation":["list"]}},
+  {"name":"pageSize","label":"Page size","type":"number","default":25,"min":1,"max":100,"showIf":{"operation":["list"]}},
+  {"name":"maxPages","label":"Maximum pages","type":"number","default":1,"min":1,"max":10,"showIf":{"operation":["list"]}}
+]}

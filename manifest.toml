@@ -1,5 +1,5 @@
 id = "nocodb"
-version = "0.1.0"
+version = "0.1.1"
 kinds = ["nocodb.records"]
 hosts = ["app.nocodb.com"]
 tenant_hosts = true

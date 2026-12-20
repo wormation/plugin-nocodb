@@ -7,7 +7,7 @@
       "name": "NocoDB · list records",
       "credentials": [
         {
-          "type": "plugin:e2f1d80ca9d6c6e4121618a94375eaae15a48471c9ed9b15c80d85dbd7ea9367",
+          "type": "plugin:da824953b78cbb9366ee167d6b64f899f5bc2a2a086748c87be4fc52362bbb87",
           "name": "NocoDB smoke account"
         }
       ],
@@ -35,7 +35,7 @@
           },
           {
             "id": "list",
-            "type": "tenantpkg.nocodb.nocodb.records@0.1.0:b380ee9e8f69f3928bef0a435c32e09e91983f4907ac5d3c2d7f16c785533a9e",
+            "type": "tenantpkg.nocodb.nocodb.records@0.1.1:6db2f72169f315af8a9974b6bb885051e9ac22955e5f3bf72bf511e07d17e77c",
             "position": {
               "x": 270,
               "y": 0
